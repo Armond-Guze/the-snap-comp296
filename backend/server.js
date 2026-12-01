@@ -2,8 +2,25 @@ const Standings = require("./classes/Standings");
 const Team = require("./classes/Team");
 const Player = require("./classes/Player");
 
+const { MongoClient } = require("mongodb");
+
 const express = require("express");
 require("dotenv").config();
+
+const client = new MongoClient(process.env.MONGODB_URI);
+const db = client.db("thesnap");
+
+async function connectDatabase() {
+  try {
+    await client.connect();
+    await db.command({ ping: 1 });
+    console.log("MongoDB connected successfully");
+  } catch (error) {
+    console.error("MongoDB connection failed:", error.message);
+  }
+}
+
+connectDatabase();
 
 const PORT = process.env.PORT || 3001;
 const app = express();

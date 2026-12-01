@@ -279,3 +279,45 @@ body {
   font-size: 32px;
   margin-bottom: 15px;
 }
+
+.team-standings {
+  width: 90%;
+  max-width: 1100px;
+  margin: 50px auto;
+  color: white;
+  text-align: left;
+}
+
+.team-standings h1 {
+  margin-bottom: 30px;
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #0b1628;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.standings-table th {
+  background-color: #172940;
+  color: #94a3b8;
+  padding: 18px;
+  text-align: center;
+}
+
+.standings-table td {
+  padding: 18px;
+  text-align: center;
+  border-bottom: 1px solid #334155;
+}
+
+.standings-table th:nth-child(2),
+.standings-table td:nth-child(2) {
+  text-align: left;
+}
+
+.standings-table tbody tr:hover {
+  background-color: #1e3a5f;
+}

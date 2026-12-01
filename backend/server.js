@@ -1,6 +1,8 @@
 const Standings = require("./classes/Standings");
 const Team = require("./classes/Team");
 const Player = require("./classes/Player");
+const User = require("./classes/User");
+const bcrypt = require("bcryptjs");
 
 const { MongoClient } = require("mongodb");
 
@@ -9,18 +11,20 @@ require("dotenv").config();
 
 const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db("thesnap");
+const users = db.collection("users");
 
 async function connectDatabase() {
   try {
     await client.connect();
     await db.command({ ping: 1 });
+    await users.createIndex({ email: 1 }, { unique: true });
+    await users.createIndex({ username: 1 }, { unique: true });
     console.log("MongoDB connected successfully");
   } catch (error) {
     console.error("MongoDB connection failed:", error.message);
+    process.exit(1);
   }
 }
-
-connectDatabase();
 
 const PORT = process.env.PORT || 3001;
 const app = express();
@@ -32,6 +36,66 @@ const startServer = () => {
   app.get("/api/health", (req, res) => {
     res.json({ message: "Backend is ALL GOOD!" });
   });
+
+  app.post("/api/register", async (req, res) => {
+    try {
+      const { username, email, password } = req.body;
+
+      if (
+        typeof username !== "string" ||
+        typeof email !== "string" ||
+        typeof password !== "string"
+      ) {
+        return res.status(400).json({
+          error: "All fields are required",
+        });
+      }
+
+      if (!username.trim() || !email.trim() || !password) {
+        return res.status(400).json({
+          error: "All fields are required",
+        });
+      }
+
+      if (password.length < 6) {
+        return res.status(400).json({
+          error: "Password must be at least 6 characters",
+        });
+      }
+
+      if (bcrypt.truncates(password)) {
+        return res.status(400).json({
+          error: "Password is too long",
+        });
+      }
+
+      const passwordHash = await bcrypt.hash(password, 10);
+
+      const user = new User(
+        username.trim().toLowerCase(),
+        email.trim().toLowerCase(),
+        passwordHash,
+      );
+
+      await users.insertOne(user);
+
+      res.status(201).json({
+        message: "Account created successfully",
+        user: user.getUserInfo(),
+      });
+    } catch (error) {
+      if (error.code === 11000) {
+        return res.status(409).json({
+          error: "Username or email already exists",
+        });
+      }
+
+      res.status(500).json({
+        error: "Failed to create account",
+      });
+    }
+  });
+
   app.get("/api/standings", async (req, res) => {
     try {
       const response = await fetch(
@@ -260,4 +324,9 @@ const startServer = () => {
   });
 };
 
-startServer();
+connectDatabase()
+  .then(startServer)
+  .catch((error) => {
+    console.error("Failed to connect to the database:", error);
+    process.exit(1);
+  });

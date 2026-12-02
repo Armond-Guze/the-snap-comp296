@@ -4,11 +4,32 @@ import Navbar from "./components/Navbar";
 import PlayerSearch from "./components/PlayerSearch";
 import TeamSearch from "./components/TeamSearch";
 import TeamStandings from "./components/TeamStandings";
+import Register from "./components/Register";
+import Login from "./components/Login";
+import { useState, useEffect } from "react";
 
 function App() {
+  const [username, setUsername] = useState("");
+
+  useEffect(() => {
+    async function getUser() {
+      try {
+        const response = await fetch("/api/user");
+
+        if (response.ok) {
+          const data = await response.json();
+          setUsername(data.username);
+        }
+      } catch (error) {
+        console.error("Failed to retrieve user", error);
+      }
+    }
+
+    getUser();
+  }, []);
   return (
     <BrowserRouter>
-      <Navbar />
+      <Navbar username={username} setUsername={setUsername} />{" "}
       <Routes>
         <Route
           path="/"
@@ -22,6 +43,11 @@ function App() {
         <Route path="/teams" element={<TeamSearch />} />
         <Route path="/players" element={<PlayerSearch />} />
         <Route path="/standings" element={<TeamStandings />} />
+        <Route path="/register" element={<Register />} />
+        <Route
+          path="/login"
+          element={<Login setUsername={setUsername} />}
+        />{" "}
       </Routes>
     </BrowserRouter>
   );

@@ -3,8 +3,9 @@ const Team = require("./classes/Team");
 const Player = require("./classes/Player");
 const User = require("./classes/User");
 const bcrypt = require("bcryptjs");
+const session = require("express-session");
 
-const { MongoClient } = require("mongodb");
+const { MongoClient, ObjectId } = require("mongodb");
 
 const express = require("express");
 require("dotenv").config();
@@ -32,6 +33,14 @@ const app = express();
 // start the express server
 const startServer = () => {
   app.use(express.json());
+
+  app.use(
+    session({
+      secret: process.env.SESSION_SECRET,
+      resave: false,
+      saveUninitialized: false,
+    }),
+  );
 
   app.get("/api/health", (req, res) => {
     res.json({ message: "Backend is ALL GOOD!" });
@@ -94,6 +103,107 @@ const startServer = () => {
         error: "Failed to create account",
       });
     }
+  });
+
+  app.post("/api/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+
+      if (
+        typeof username !== "string" ||
+        typeof password !== "string" ||
+        !username.trim() ||
+        !password
+      ) {
+        return res.status(400).json({
+          error: "Username and password are required",
+        });
+      }
+
+      const user = await users.findOne({
+        username: username.trim().toLowerCase(),
+      });
+
+      if (!user || bcrypt.truncates(password)) {
+        return res.status(401).json({
+          error: "Invalid username or password",
+        });
+      }
+
+      const validPassword = await bcrypt.compare(password, user.passwordHash);
+
+      if (!validPassword) {
+        return res.status(401).json({
+          error: "Invalid username or password",
+        });
+      }
+
+      req.session.regenerate((error) => {
+        if (error) {
+          return res.status(500).json({
+            error: "Failed to create session",
+          });
+        }
+
+        req.session.userId = user._id.toString();
+
+        res.json({
+          message: "Login successful",
+          username: user.username,
+        });
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to log in",
+      });
+    }
+  });
+
+  app.get("/api/user", async (req, res) => {
+    try {
+      if (!req.session.userId) {
+        return res.status(401).json({
+          error: "Not logged in",
+        });
+      }
+
+      const user = await users.findOne({
+        _id: new ObjectId(req.session.userId),
+      });
+
+      if (!user) {
+        return res.status(404).json({
+          error: "User not found",
+        });
+      }
+
+      res.json({
+        username: user.username,
+        email: user.email,
+        favoritePlayers: user.favoritePlayers,
+        favoriteTeams: user.favoriteTeams,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to retrieve user",
+      });
+    }
+  });
+
+  app.post("/api/logout", (req, res) => {
+    req.session.destroy((error) => {
+      if (error) {
+        return res.status(500).json({
+          error: "Failed to log out",
+        });
+      }
+
+      res.clearCookie("connect.sid");
+
+      res.json({
+        message: "Logout successful",
+      });
+    });
   });
 
   app.get("/api/standings", async (req, res) => {

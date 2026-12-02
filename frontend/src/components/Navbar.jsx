@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import logo from "../assets/logo.png";
 
 function Navbar({ username, setUsername }) {
   async function logoutUser() {
@@ -16,8 +17,10 @@ function Navbar({ username, setUsername }) {
   }
   return (
     <nav className="navbar">
-      <Link href="/" className="navbar-logo">
-        THE SNAP
+      <Link to="/" className="navbar-logo">
+        <img src={logo} alt="The Snap Logo" />
+      </Link>
+      <Link to="/" className="navbar-logo">
       </Link>
 
       <div className="navbar-links">

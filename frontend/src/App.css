@@ -414,3 +414,9 @@ body {
 .register p {
   margin-top: 20px;
 }
+
+.navbar-logo img {
+  width: 140px;
+  height: auto;
+  display: block;
+}

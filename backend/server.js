@@ -206,6 +206,80 @@ const startServer = () => {
     });
   });
 
+  app.post("/api/favorite-players", async (req, res) => {
+    try {
+      if (!req.session.userId) {
+        return res.status(401).json({
+          error: "You must be logged in",
+        });
+      }
+
+      const { playerId } = req.body || {};
+
+      if (!Number.isSafeInteger(playerId) || playerId <= 0) {
+        return res.status(400).json({
+          error: "Invalid player ID",
+        });
+      }
+
+      const result = await users.updateOne(
+        { _id: new ObjectId(req.session.userId) },
+        { $addToSet: { favoritePlayers: playerId } },
+      );
+
+      if (result.matchedCount === 0) {
+        return res.status(404).json({
+          error: "User not found",
+        });
+      }
+
+      res.json({
+        message: "Player saved to favorites",
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to save favorite player",
+      });
+    }
+  });
+
+  app.post("/api/favorite-teams", async (req, res) => {
+    try {
+      if (!req.session.userId) {
+        return res.status(401).json({
+          error: "You must be logged in",
+        });
+      }
+
+      const { teamId } = req.body || {};
+
+      if (!Number.isSafeInteger(teamId) || teamId <= 0) {
+        return res.status(400).json({
+          error: "Invalid team ID",
+        });
+      }
+
+      const result = await users.updateOne(
+        { _id: new ObjectId(req.session.userId) },
+        { $addToSet: { favoriteTeams: teamId } },
+      );
+
+      if (result.matchedCount === 0) {
+        return res.status(404).json({
+          error: "User not found",
+        });
+      }
+
+      res.json({
+        message: "Team saved to favorites",
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to save favorite team",
+      });
+    }
+  });
+
   app.get("/api/standings", async (req, res) => {
     try {
       const response = await fetch(

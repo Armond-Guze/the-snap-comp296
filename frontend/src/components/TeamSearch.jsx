@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 
 function TeamSearch() {
+  const [favoriteMessage, setFavoriteMessage] = useState("");
   const [teams, setTeams] = useState([]);
   const [standings, setStandings] = useState([]);
   const [search, setSearch] = useState("");
@@ -86,6 +87,30 @@ function TeamSearch() {
       standing.team?.toLowerCase() === selectedTeam?.name.toLowerCase(),
   );
 
+  async function saveFavoriteTeam() {
+    try {
+      const response = await fetch("/api/favorite-teams", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          teamId: Number(selectedTeam.id),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setFavoriteMessage(data.message);
+      } else {
+        setFavoriteMessage(data.error);
+      }
+    } catch (error) {
+      setFavoriteMessage("Something went wrong");
+    }
+  }
+
   return (
     <div className="team-search" id="teams">
       <div className="team-search-header">
@@ -108,6 +133,7 @@ function TeamSearch() {
                     setSelectedTeam(team);
                     setTeamLogo(null);
                     setSearch("");
+                    setFavoriteMessage("");
                   }}
                 >
                   {team.name}
@@ -130,6 +156,11 @@ function TeamSearch() {
           <div>
             <h2>{selectedTeam.name}</h2>
             <p>Division: {selectedTeam.division}</p>
+            <button className="favorite-button" onClick={saveFavoriteTeam}>
+              Add to Favorites
+            </button>
+
+            <p>{favoriteMessage}</p>
           </div>
         </div>
       )}

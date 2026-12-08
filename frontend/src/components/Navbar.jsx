@@ -20,18 +20,20 @@ function Navbar({ username, setUsername }) {
       <Link to="/" className="navbar-logo">
         <img src={logo} alt="The Snap Logo" />
       </Link>
-      <Link to="/" className="navbar-logo">
-      </Link>
+      <Link to="/" className="navbar-logo"></Link>
 
       <div className="navbar-links">
         <Link to="/">Home</Link>
         <Link to="/players">Players</Link>
         <Link to="/teams">Teams</Link>
         <Link to="/standings">Standings</Link>
+        {username && <Link to="/favorites">Favorites</Link>}
         {username ? (
           <button onClick={logoutUser}>Logout</button>
         ) : (
-          <Link to="/login">Login</Link>
+          <Link to="/login" className="navbar-login">
+            Login
+          </Link>
         )}
       </div>
     </nav>

@@ -7,6 +7,7 @@ import TeamStandings from "./components/TeamStandings";
 import Register from "./components/Register";
 import Login from "./components/Login";
 import { useState, useEffect } from "react";
+import Favorites from "./components/Favorites";
 
 function App() {
   const [username, setUsername] = useState("");
@@ -43,6 +44,7 @@ function App() {
         <Route path="/teams" element={<TeamSearch />} />
         <Route path="/players" element={<PlayerSearch />} />
         <Route path="/standings" element={<TeamStandings />} />
+        <Route path="/favorites" element={<Favorites />} />
         <Route path="/register" element={<Register />} />
         <Route
           path="/login"

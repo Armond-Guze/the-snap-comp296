@@ -251,6 +251,60 @@ const startServer = () => {
         });
       }
 
+      app.delete("/api/favorite-players/:id", async (req, res) => {
+        try {
+          if (!req.session.userId) {
+            return res.status(401).json({ error: "You must be logged in" });
+          }
+
+          const playerId = Number(req.params.id);
+
+          if (!Number.isSafeInteger(playerId) || playerId <= 0) {
+            return res.status(400).json({ error: "Invalid player ID" });
+          }
+
+          const result = await users.updateOne(
+            { _id: new ObjectId(req.session.userId) },
+            { $pull: { favoritePlayers: playerId } },
+          );
+
+          if (result.matchedCount === 0) {
+            return res.status(404).json({ error: "User not found" });
+          }
+
+          res.json({ message: "Player removed from favorites" });
+        } catch (error) {
+          res.status(500).json({ error: "Failed to remove player" });
+        }
+      });
+
+      app.delete("/api/favorite-teams/:id", async (req, res) => {
+        try {
+          if (!req.session.userId) {
+            return res.status(401).json({ error: "You must be logged in" });
+          }
+
+          const teamId = Number(req.params.id);
+
+          if (!Number.isSafeInteger(teamId) || teamId <= 0) {
+            return res.status(400).json({ error: "Invalid team ID" });
+          }
+
+          const result = await users.updateOne(
+            { _id: new ObjectId(req.session.userId) },
+            { $pull: { favoriteTeams: teamId } },
+          );
+
+          if (result.matchedCount === 0) {
+            return res.status(404).json({ error: "User not found" });
+          }
+
+          res.json({ message: "Team removed from favorites" });
+        } catch (error) {
+          res.status(500).json({ error: "Failed to remove team" });
+        }
+      });
+
       const { teamId } = req.body || {};
 
       if (!Number.isSafeInteger(teamId) || teamId <= 0) {

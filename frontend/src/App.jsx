@@ -8,6 +8,7 @@ import Register from "./components/Register";
 import Login from "./components/Login";
 import { useState, useEffect } from "react";
 import Favorites from "./components/Favorites";
+import Home from "./components/Home";
 
 function App() {
   const [username, setUsername] = useState("");
@@ -32,15 +33,7 @@ function App() {
     <BrowserRouter>
       <Navbar username={username} setUsername={setUsername} />{" "}
       <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <PlayerSearch />
-              <TeamSearch />
-            </>
-          }
-        />
+        <Route path="/" element={<Home />} />
         <Route path="/teams" element={<TeamSearch />} />
         <Route path="/players" element={<PlayerSearch />} />
         <Route path="/standings" element={<TeamStandings />} />

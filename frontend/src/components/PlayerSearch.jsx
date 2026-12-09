@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 
 function PlayerSearch() {
   const [favoriteMessage, setFavoriteMessage] = useState("");
 
   const [players, setPlayers] = useState([]);
-  const [search, setSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [playerStats, setPlayerStats] = useState(null);
   const [playerPhoto, setPlayerPhoto] = useState(null);
@@ -15,6 +17,7 @@ function PlayerSearch() {
         const response = await fetch("/api/players");
         const data = await response.json();
         setPlayers(data);
+        setSearchParams({ search });
       } catch (error) {
         console.error("Error fetching players:", error);
       }

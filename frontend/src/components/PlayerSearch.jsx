@@ -236,7 +236,6 @@ function PlayerSearch() {
           )}
         </div>
       )}
-      <p>Players loaded: {players.length}</p>
     </div>
   );
 }

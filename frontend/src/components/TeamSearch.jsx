@@ -181,7 +181,6 @@ function TeamSearch() {
           </p>
         </div>
       )}
-      <p>Teams loaded: {teams.length}</p>
     </div>
   );
 }

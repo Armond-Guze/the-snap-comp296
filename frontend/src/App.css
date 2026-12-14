@@ -600,3 +600,12 @@ body {
     border: 1px solid #d1d5db;
     border-radius: 5px;
 }
+
+button.navbar-login {
+  background: none;
+  border: none;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}

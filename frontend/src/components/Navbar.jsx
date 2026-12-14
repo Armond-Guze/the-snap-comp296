@@ -29,7 +29,9 @@ function Navbar({ username, setUsername }) {
         <Link to="/standings">Standings</Link>
         {username && <Link to="/favorites">Favorites</Link>}
         {username ? (
-          <button onClick={logoutUser}>Logout</button>
+          <button className="navbar-login" onClick={logoutUser}>
+            Logout
+          </button>
         ) : (
           <Link to="/login" className="navbar-login">
             Login

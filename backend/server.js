@@ -337,35 +337,53 @@ const startServer = () => {
   app.get("/api/standings", async (req, res) => {
     try {
       const response = await fetch(
-        "https://api.sportsdata.io/api/nfl/fantasy/json/Standings/2025",
-        {
-          headers: {
-            "Ocp-Apim-Subscription-Key": process.env.SPORTS_DATA_API_KEY,
-          },
-        },
+        "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2026",
       );
+
       if (!response.ok) {
         return res.status(response.status).json({
           error: "Failed to retrieve NFL standings",
         });
       }
 
-      const standingsData = await response.json();
+      const data = await response.json();
+      const standings = [];
 
-      const standings = standingsData.map((team) => {
-        const standing = new Standings(
-          team.Name,
-          team.Wins,
-          team.Losses,
-          team.Ties,
-          team.ConferenceRank,
-        );
+      for (const conference of data.children) {
+        for (const entry of conference.standings.entries) {
+          let wins;
+          let losses;
+          let ties;
+          let rank;
 
-        return standing.getStandingsInfo();
-      });
+          for (const stat of entry.stats) {
+            if (stat.name === "wins") {
+              wins = stat.value;
+            } else if (stat.name === "losses") {
+              losses = stat.value;
+            } else if (stat.name === "ties") {
+              ties = stat.value;
+            } else if (stat.name === "playoffSeed") {
+              rank = stat.value;
+            }
+          }
+
+          const standing = new Standings(
+            entry.team.displayName,
+            wins,
+            losses,
+            ties,
+            rank,
+          );
+
+          standings.push(standing.getStandingsInfo());
+        }
+      }
 
       res.json(standings);
     } catch (error) {
+      console.error("ESPN standings error:", error);
+
       res.status(500).json({
         error: "Something went wrong",
       });
